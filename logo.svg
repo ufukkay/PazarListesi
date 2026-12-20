@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#1565c0"/>
+  <circle cx="256" cy="236" r="190" fill="#1e7ad6"/>
+  <!-- handle -->
+  <path d="M150 250 C150 120 362 120 362 250" fill="none" stroke="#f6d58e" stroke-width="26" stroke-linecap="round"/>
+  <!-- leaves / greens -->
+  <path d="M196 248 C170 170 214 150 238 196 Z" fill="#43a047"/>
+  <path d="M300 250 C320 180 370 186 350 246 Z" fill="#2e7d32"/>
+  <!-- eggplant -->
+  <ellipse cx="318" cy="228" rx="34" ry="52" transform="rotate(30 318 228)" fill="#6a1b9a"/>
+  <path d="M338 186 l14 -22 l10 8 l-14 22 Z" fill="#2e7d32"/>
+  <!-- tomato -->
+  <circle cx="226" cy="236" r="52" fill="#e53935"/>
+  <circle cx="210" cy="220" r="12" fill="#ff8a80" opacity=".7"/>
+  <path d="M206 190 l20 12 l20 -12 l-8 20 l-24 0 Z" fill="#2e7d32"/>
+  <!-- lemon -->
+  <ellipse cx="282" cy="262" rx="34" ry="28" fill="#fdd835"/>
+  <!-- basket -->
+  <path d="M110 256 H402 L370 412 Q366 430 348 430 H164 Q146 430 142 412 Z" fill="#c98a3e"/>
+  <rect x="100" y="244" width="312" height="30" rx="15" fill="#e0a95a"/>
+  <g stroke="#a8692a" stroke-width="10" stroke-linecap="round">
+    <line x1="132" y1="318" x2="380" y2="318"/>
+    <line x1="142" y1="370" x2="370" y2="370"/>
+    <line x1="200" y1="284" x2="210" y2="424"/>
+    <line x1="256" y1="284" x2="256" y2="424"/>
+    <line x1="312" y1="284" x2="302" y2="424"/>
+  </g>
+</svg>

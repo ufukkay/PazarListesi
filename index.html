@@ -10,8 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pazar Defteri">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:light;--bg:#fffdf7;--ink:#1d1d1b;--green:#1565c0;--green2:#e3eefc;--tomato:#c62828;--navy:#0b3d91;--line:#ddd6c6;--muted:#45413a}
 *{box-sizing:border-box;min-width:0}
@@ -20,7 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 system-ui,-app
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:60px;padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 header{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
-header h1{margin:0 0 10px;font-size:24px;font-weight:700}
+header h1{margin:0 0 10px;font-size:26px;font-weight:700;display:flex;align-items:center;gap:12px}
+header h1 img{border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 .week{display:flex;align-items:center;gap:8px}
 .week button{background:rgba(255,255,255,.18);color:#fff;font-size:28px;width:56px;padding:0;flex:none}
 .week div{flex:1;text-align:center;font-size:19px;font-weight:600;line-height:1.25}
@@ -71,6 +72,17 @@ input:focus{border-color:var(--green)}
 .hist button{display:flex;justify-content:space-between;width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);margin-bottom:8px;text-align:left;font-size:18px;padding:10px 14px;min-height:60px}
 .msg{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:14px 20px;border-radius:14px;font-size:18px;z-index:20;display:none;max-width:90vw;text-align:center}
 .note{color:var(--muted);font-size:16px}
+.inst{display:flex;align-items:center;gap:12px;background:var(--green2);border:2px solid var(--green);border-radius:16px;padding:12px;margin:6px 0 12px}
+.inst img{border-radius:12px;flex:none}
+.inst div{flex:1;font-size:18px;line-height:1.3}
+.inst .btn{min-height:56px;padding:0 20px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;font-size:20px}
+.steps li::before{content:counter(s);flex:none;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;display:grid;place-items:center}
+.ic{display:inline-flex;vertical-align:middle;background:#fff;border:2px solid var(--line);border-radius:8px;padding:2px 6px;margin:0 2px}
+.tabs2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 16px}
+.tabs2 button{background:#fff;border:2px solid var(--line);color:var(--ink);font-weight:700}
+.tabs2 button.on{background:var(--green);border-color:var(--green);color:#fff}
 .bk{background:#fff4d6;border:2px solid #f2b705;border-radius:16px;padding:12px 14px;margin:6px 0 12px}
 .bk p{margin:0 0 10px;font-size:18px}
 .bk .row{margin:0}
@@ -78,7 +90,7 @@ input:focus{border-color:var(--green)}
 </head>
 <body>
 <header>
-  <h1>Pazar Defteri</h1>
+  <h1><img src="logo.svg" alt="" width="44" height="44">Pazar Defteri</h1>
   <div class="week">
     <button id="prev" aria-label="Önceki gün">‹</button>
     <div id="wk"></div>
@@ -87,6 +99,11 @@ input:focus{border-color:var(--green)}
 </header>
 
 <main>
+  <div class="inst" id="instBox" hidden>
+    <img src="logo.svg" alt="" width="56" height="56">
+    <div><b>Ana ekrana ekleyin</b><br>Her seferinde kolayca açmak için.</div>
+    <button class="btn" id="instGo">Ekle</button>
+  </div>
   <div class="bk" id="bk" hidden>
     <p><b>Yedek alma zamanı.</b> Kayıtlarınız kaybolmasın diye haftada bir yedek alın. Yedeği WhatsApp'ta kendinize veya Drive'a gönderebilirsiniz.</p>
     <div class="row"><button class="btn alt" id="bkLater">Sonra</button><button class="btn" id="bkNow">Yedek al</button></div>
@@ -101,6 +118,7 @@ input:focus{border-color:var(--green)}
   <div class="links">
     <button id="histB">Geçmiş günler</button>
     <button id="setB">Ayarlar ve yedek</button>
+    <button id="instB">Telefona kısayol ekle</button>
   </div>
 </main>
 
@@ -164,6 +182,33 @@ input:focus{border-color:var(--green)}
       <button class="btn alt" id="askNo">Hayır</button>
       <button class="danger" id="askYes">Evet, sil</button>
     </div>
+  </div>
+</div>
+
+<!-- kısayol -->
+<div class="sheet" id="instS">
+  <div class="box">
+    <h2>Telefona kısayol ekle</h2>
+    <p class="note" style="font-size:18px">Ekledikten sonra uygulama, ana ekranda bu simgeyle durur: <img src="logo.svg" alt="" width="32" height="32" style="vertical-align:middle;border-radius:8px"></p>
+    <div class="tabs2" id="osT"><button data-os="ios">iPhone</button><button data-os="and">Android</button></div>
+    <div id="os-ios">
+      <ol class="steps">
+        <li><span>Bu sayfayı <b>Safari</b> ile açın.</span></li>
+        <li><span>Ekranın altındaki <b>Paylaş</b> düğmesine basın <span class="ic"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="#1565c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 16V2M6 7l5-5 5 5"/><path d="M7 11H3v13h16V11h-4"/></svg></span></span></li>
+        <li><span>Listeyi biraz kaydırıp <b>Ana Ekrana Ekle</b> seçeneğine basın <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d1d1b" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span></span></li>
+        <li><span>Sağ üstteki <b>Ekle</b> yazısına basın. Bitti!</span></li>
+      </ol>
+    </div>
+    <div id="os-and">
+      <button class="btn" id="andGo" style="width:100%;margin-bottom:16px" hidden>Şimdi ana ekrana ekle</button>
+      <ol class="steps">
+        <li><span>Bu sayfayı <b>Chrome</b> ile açın.</span></li>
+        <li><span>Sağ üstteki <b>üç nokta</b> düğmesine basın <span class="ic"><svg width="8" height="24" viewBox="0 0 8 24" fill="#1d1d1b"><circle cx="4" cy="4" r="2.6"/><circle cx="4" cy="12" r="2.6"/><circle cx="4" cy="20" r="2.6"/></svg></span></span></li>
+        <li><span><b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> seçeneğine basın.</span></li>
+        <li><span>Çıkan pencerede <b>Ekle</b> veya <b>Yükle</b>'ye basın. Bitti!</span></li>
+      </ol>
+    </div>
+    <button class="btn alt" style="width:100%" data-close>Kapat</button>
   </div>
 </div>
 
@@ -336,6 +381,23 @@ $('restF').onchange = async e => {
   catch (err) { toast('Bu dosya okunamadı'); }
   e.target.value = '';
 };
+
+// ---------- kısayol ----------
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('andGo').hidden = false; });
+addEventListener('appinstalled', () => { deferred = null; $('instBox').hidden = true; toast('Ana ekrana eklendi'); });
+function showOS(os) {
+  ['ios', 'and'].forEach(k => { $('os-' + k).hidden = k !== os; $('osT').querySelector('[data-os="' + k + '"]').classList.toggle('on', k === os); });
+}
+$('osT').onclick = e => { const b = e.target.closest('button'); if (b) showOS(b.dataset.os); };
+async function promptInstall() { if (!deferred) return false; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('andGo').hidden = true; return true; }
+$('andGo').onclick = promptInstall;
+const openInst = () => { showOS(isIOS ? 'ios' : 'and'); open('instS'); };
+$('instB').onclick = openInst;
+$('instGo').onclick = async () => { if (!(await promptInstall())) openInst(); };
+$('instBox').hidden = installed();
 
 let tt;
 function toast(t) { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => m.style.display = 'none', 2200); }
