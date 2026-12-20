@@ -13,11 +13,11 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light;--bg:#fffdf7;--ink:#1d1d1b;--green:#1565c0;--green2:#e3eefc;--tomato:#c62828;--navy:#0b3d91;--line:#ddd6c6;--muted:#6b665c}
+:root{color-scheme:light;--bg:#fffdf7;--ink:#1d1d1b;--green:#1565c0;--green2:#e3eefc;--tomato:#c62828;--navy:#0b3d91;--line:#ddd6c6;--muted:#45413a}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:56px;padding:0 18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:60px;padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 header{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
 header h1{margin:0 0 10px;font-size:24px;font-weight:700}
@@ -27,39 +27,47 @@ header h1{margin:0 0 10px;font-size:24px;font-weight:700}
 .week small{display:block;font-weight:400;font-size:15px;opacity:.9}
 main{max-width:640px;margin:0 auto;padding:12px 12px 0}
 .total{display:flex;justify-content:space-between;align-items:baseline;background:#fff;border:2px solid var(--green);border-radius:16px;padding:14px 16px;margin:6px 0 14px}
-.total span{font-size:18px;color:var(--muted)}
+.total span{font-size:20px;color:var(--muted)}
 .total b{font-size:32px;color:var(--green)}
-.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;color:var(--ink);min-height:72px}
+.item{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.item .top{display:flex;align-items:flex-start;gap:12px}
 .item .n{flex:1}
-.item .n b{display:block;font-size:20px}
-.item .n small{color:var(--muted);font-size:16px}
-.item .t{font-weight:700;font-size:20px;white-space:nowrap}
+.item .n b{display:block;font-size:23px}
+.item .n small{color:var(--muted);font-size:18px}
+.item .t{font-weight:700;font-size:22px;white-space:nowrap}
+.item .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.item .acts button{min-height:58px;font-size:19px;font-weight:700;background:#fff}
+.edit{border:2px solid var(--green);color:var(--green)}
+.rm{border:2px solid var(--tomato);color:var(--tomato)}
+.ask p{font-size:22px;margin:0 0 18px}
+.ask .row button{min-height:66px;font-size:20px;font-weight:700}
+.danger{background:var(--tomato);color:#fff}
 .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:18px}
 .big{display:block;width:100%;background:var(--navy);color:#fff;font-size:22px;font-weight:700;min-height:66px;margin:4px 0 14px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
-.btn{background:var(--green);color:#fff;font-weight:600;font-size:18px}
+.btn{background:var(--green);color:#fff;font-weight:700;font-size:20px;min-height:64px}
 .btn.alt{background:var(--green2);color:var(--green)}
 .links{display:grid;gap:10px;margin:18px 0}
-.links button{background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left;font-size:18px}
+.links button{background:#fff;border:2px solid var(--line);color:var(--ink);text-align:left;font-size:20px;min-height:64px}
 /* sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
 .box{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-.box h2{margin:0 0 12px;font-size:23px}
-label{display:block;font-weight:600;margin:12px 0 6px;font-size:18px}
-input{font:inherit;font-size:22px;width:100%;min-height:58px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
+.box h2{margin:0 0 12px;font-size:26px}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:20px}
+input{font:inherit;font-size:24px;width:100%;min-height:62px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
 input:focus{border-color:var(--green)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-height:220px;overflow:auto;padding:2px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
-.tabs button{flex:none;min-height:44px;background:#fff;border:2px solid var(--line);color:var(--ink);font-size:16px;padding:0 12px;border-radius:22px}
+.tabs button{flex:none;min-height:50px;background:#fff;border:2px solid var(--line);color:var(--ink);font-size:18px;padding:0 12px;border-radius:22px}
 .tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
-.chips button{min-height:44px;background:var(--green2);color:var(--green);font-size:17px;padding:0 14px;border-radius:22px}
+.chips button{min-height:50px;background:var(--green2);color:var(--green);font-size:19px;padding:0 14px;border-radius:22px}
 .units{display:flex;flex-wrap:wrap;gap:8px}
-.units button{min-height:50px;background:#fff;border:2px solid var(--line);color:var(--ink);font-size:18px;flex:1 0 auto}
+.units button{min-height:56px;background:#fff;border:2px solid var(--line);color:var(--ink);font-size:20px;flex:1 0 auto}
 .units button.on{background:var(--green);border-color:var(--green);color:#fff}
 .calc{background:var(--green2);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:20px;display:flex;justify-content:space-between}
 .calc b{color:var(--green)}
-.del{background:none;color:var(--tomato);text-decoration:underline;width:100%;margin-top:6px}
+.del{background:none;color:var(--tomato);text-decoration:underline;width:100%;margin-top:6px;font-size:19px}
 .hist button{display:flex;justify-content:space-between;width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);margin-bottom:8px;text-align:left;font-size:18px;padding:10px 14px;min-height:60px}
 .msg{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:14px 20px;border-radius:14px;font-size:18px;z-index:20;display:none;max-width:90vw;text-align:center}
 .note{color:var(--muted);font-size:16px}
@@ -147,6 +155,18 @@ input:focus{border-color:var(--green)}
   </div>
 </div>
 
+<!-- silme onayı -->
+<div class="sheet" id="askS">
+  <div class="box ask">
+    <h2>Silinsin mi?</h2>
+    <p id="askT"></p>
+    <div class="row">
+      <button class="btn alt" id="askNo">Hayır</button>
+      <button class="danger" id="askYes">Evet, sil</button>
+    </div>
+  </div>
+</div>
+
 <div class="msg" id="msg"></div>
 
 <script>
@@ -203,14 +223,15 @@ function render() {
   const WK = 7 * 864e5, now = Date.now();
   $('bk').hidden = !(db.items.length && now - (db.lastBackup || db.since) > WK && now - (db.snooze || 0) > 864e5);
   $('list').innerHTML = items.length ? items.map(it =>
-    '<button class="item" data-id="' + it.id + '"><span class="n"><b>' + esc(it.name) + '</b><small>' + qtyTxt(it.qty) + ' ' + esc(it.unit) + ' × ' + tl(it.price) + '</small></span><span class="t">' + tl(r2(it.qty * it.price)) + '</span></button>'
+    '<div class="item"><div class="top"><span class="n"><b>' + esc(it.name) + '</b><small>' + qtyTxt(it.qty) + ' ' + esc(it.unit) + ' × ' + tl(it.price) + '</small></span><span class="t">' + tl(r2(it.qty * it.price)) + '</span></div>' +
+    '<div class="acts"><button class="edit" data-e="' + it.id + '">✎ Düzelt</button><button class="rm" data-d="' + it.id + '">✕ Sil</button></div></div>'
   ).join('') : '<div class="empty">Bu gün için henüz ürün yok.<br>Yukarıdaki "Ürün ekle" düğmesine basın.</div>';
 }
 
 $('prev').onclick = () => { day = addDays(day, -1); render(); };
 $('next').onclick = () => { day = addDays(day, 1); render(); };
 $('wk').onclick = () => { day = today(); render(); };
-$('list').onclick = e => { const b = e.target.closest('.item'); if (b) openItem(b.dataset.id); };
+$('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.e) openItem(b.dataset.e); if (b.dataset.d) askDelete(b.dataset.d); };
 
 // ---------- açılır pencereler ----------
 const open = id => $(id).classList.add('on');
@@ -277,12 +298,16 @@ $('itemF').onsubmit = e => {
   db.last[name.toLocaleLowerCase('tr')] = { unit, price };
   save(); close('itemS'); render(); toast('Kaydedildi');
 };
-let delArm = 0;
-$('delB').onclick = () => {
-  if (Date.now() - delArm > 4000) { delArm = Date.now(); $('delB').textContent = 'Silmek için tekrar basın'; setTimeout(() => $('delB').textContent = 'Bu ürünü sil', 4000); return; }
-  db.items = db.items.filter(x => x.id !== editId); save(); close('itemS'); render(); toast('Silindi');
-  $('delB').textContent = 'Bu ürünü sil'; delArm = 0;
-};
+let delId = null;
+function askDelete(id) {
+  const it = db.items.find(x => x.id === id); if (!it) return;
+  delId = id;
+  $('askT').textContent = it.name + ' (' + qtyTxt(it.qty) + ' ' + it.unit + ', ' + tl(r2(it.qty * it.price)) + ') listeden silinsin mi?';
+  open('askS');
+}
+$('delB').onclick = () => { close('itemS'); askDelete(editId); };
+$('askNo').onclick = () => close('askS');
+$('askYes').onclick = () => { db.items = db.items.filter(x => x.id !== delId); save(); close('askS'); render(); toast('Silindi'); };
 
 // geçmiş
 $('histB').onclick = () => {
