@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pazar Defteri</title>
+<meta name="claude:search" content="Haftalık pazar alışverişini kaydetmek için basit bir telefon uygulaması. Ürün, miktar ve birim fiyat girilir, toplam kendiliğinden hesaplanır. Liste Excel ve PDF olarak paylaşılabilir, geçmiş haftalar saklanır. Büyük düğmeli, sade bir alışveriş defteri.">
+<meta name="theme-color" content="#1f7a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pazar Defteri">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#fffdf7;--ink:#1d1d1b;--green:#1f7a3a;--green2:#e6f3e9;--tomato:#d9381e;--line:#ddd6c6;--muted:#6b665c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:56px;padding:0 18px}
+button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+header{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
+header h1{margin:0 0 10px;font-size:24px;font-weight:700}
+.week{display:flex;align-items:center;gap:8px}
+.week button{background:rgba(255,255,255,.18);color:#fff;font-size:28px;width:56px;padding:0;flex:none}
+.week div{flex:1;text-align:center;font-size:19px;font-weight:600;line-height:1.25}
+.week small{display:block;font-weight:400;font-size:15px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:12px 12px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:#fff;border:2px solid var(--green);border-radius:16px;padding:14px 16px;margin:6px 0 14px}
+.total span{font-size:18px;color:var(--muted)}
+.total b{font-size:32px;color:var(--green)}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;color:var(--ink);min-height:72px}
+.item .n{flex:1}
+.item .n b{display:block;font-size:20px}
+.item .n small{color:var(--muted);font-size:16px}
+.item .t{font-weight:700;font-size:20px;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:18px}
+.big{display:block;width:100%;background:var(--tomato);color:#fff;font-size:22px;font-weight:700;min-height:66px;margin:4px 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.btn{background:var(--green);color:#fff;font-weight:600;font-size:18px}
+.btn.alt{background:var(--green2);color:var(--green)}
+.links{display:grid;gap:10px;margin:18px 0}
+.links button{background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left;font-size:18px}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.box{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.box h2{margin:0 0 12px;font-size:23px}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:18px}
+input{font:inherit;font-size:22px;width:100%;min-height:58px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
+input:focus{border-color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-height:150px;overflow:auto}
+.chips button{min-height:44px;background:var(--green2);color:var(--green);font-size:17px;padding:0 14px;border-radius:22px}
+.units{display:flex;flex-wrap:wrap;gap:8px}
+.units button{min-height:50px;background:#fff;border:2px solid var(--line);color:var(--ink);font-size:18px;flex:1 0 auto}
+.units button.on{background:var(--green);border-color:var(--green);color:#fff}
+.calc{background:var(--green2);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:20px;display:flex;justify-content:space-between}
+.calc b{color:var(--green)}
+.del{background:none;color:var(--tomato);text-decoration:underline;width:100%;margin-top:6px}
+.hist button{display:flex;justify-content:space-between;width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);margin-bottom:8px;text-align:left;font-size:18px;padding:10px 14px;min-height:60px}
+.msg{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:14px 20px;border-radius:14px;font-size:18px;z-index:20;display:none;max-width:90vw;text-align:center}
+.note{color:var(--muted);font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pazar Defteri</h1>
+  <div class="week">
+    <button id="prev" aria-label="Önceki hafta">‹</button>
+    <div id="wk"></div>
+    <button id="next" aria-label="Sonraki hafta">›</button>
+  </div>
+</header>
+
+<main>
+  <div class="total"><span>Haftanın toplamı</span><b id="tot">0,00 ₺</b></div>
+  <button class="big" id="add">+ Ürün ekle</button>
+  <div id="list"></div>
+  <div class="row">
+    <button class="btn" id="xls">Excel gönder</button>
+    <button class="btn" id="pdf">PDF gönder</button>
+  </div>
+  <div class="links">
+    <button id="histB">Geçmiş haftalar</button>
+    <button id="setB">Ayarlar ve yedek</button>
+  </div>
+</main>
+
+<!-- ürün ekle / düzenle -->
+<div class="sheet" id="itemS">
+  <form class="box" id="itemF" autocomplete="off">
+    <h2 id="itemH">Ürün ekle</h2>
+    <label for="fName">Ürün adı</label>
+    <input id="fName" placeholder="Örn. Domates" enterkeyhint="next">
+    <div class="chips" id="chips"></div>
+    <label for="fQty">Miktar</label>
+    <input id="fQty" inputmode="decimal" placeholder="Örn. 5" enterkeyhint="next">
+    <div class="units" id="units" style="margin-top:8px"></div>
+    <label for="fPrice">Birim fiyat (₺)</label>
+    <input id="fPrice" inputmode="decimal" placeholder="Örn. 25" enterkeyhint="done">
+    <div class="calc"><span>Tutar</span><b id="fSum">0,00 ₺</b></div>
+    <div class="row">
+      <button type="button" class="btn alt" id="cancel">Vazgeç</button>
+      <button type="submit" class="btn">Kaydet</button>
+    </div>
+    <button type="button" class="del" id="delB">Bu ürünü sil</button>
+  </form>
+</div>
+
+<!-- geçmiş -->
+<div class="sheet" id="histS">
+  <div class="box">
+    <h2>Geçmiş haftalar</h2>
+    <p class="note">Bir haftaya dokunun, o hafta açılır.</p>
+    <div class="hist" id="hist"></div>
+    <button class="btn alt" style="width:100%" data-close>Kapat</button>
+  </div>
+</div>
+
+<!-- ayarlar -->
+<div class="sheet" id="setS">
+  <div class="box">
+    <h2>Ayarlar ve yedek</h2>
+    <label for="sName">Listede yazacak isim</label>
+    <input id="sName" placeholder="Örn. Mehmet Usta">
+    <label for="sPlace">İş yeri adı</label>
+    <input id="sPlace" placeholder="Örn. Lezzet Lokantası">
+    <p class="note">Bu bilgiler Excel ve PDF listesinin başında görünür.</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn alt" id="bak">Yedek al</button>
+      <button class="btn alt" id="rest">Yedeği yükle</button>
+    </div>
+    <input type="file" id="restF" accept=".json,application/json" hidden>
+    <p class="note">Telefon değiştirirseniz yedek dosyası ile tüm haftaları geri yükleyebilirsiniz.</p>
+    <button class="btn" style="width:100%" data-close>Kaydet ve kapat</button>
+  </div>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<script>
+{
+const KEY = 'pazar-defteri-v1';
+const UNITS = ['kg', 'adet', 'demet', 'kasa', 'paket', 'litre'];
+const COMMON = ['Domates','Salatalık','Biber','Sivri biber','Patlıcan','Kabak','Patates','Soğan','Sarımsak','Havuç','Maydanoz','Dereotu','Nane','Marul','Ispanak','Fasulye','Limon','Elma','Portakal','Muz','Mantar','Lahana','Pırasa','Kereviz','Roka'];
+const $ = id => document.getElementById(id);
+
+// ---------- veri ----------
+let db = { items: [], settings: { name: '', place: '' }, last: {} };
+try { const s = localStorage.getItem(KEY); if (s) db = Object.assign(db, JSON.parse(s)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Kaydedilemedi!'); } };
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ---------- tarih ----------
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const AY = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const trDate = d => d.getDate() + ' ' + AY[d.getMonth()] + ' ' + d.getFullYear();
+const weekLabel = w => { const e = addDays(w, 6); return w.getMonth() === e.getMonth() ? w.getDate() + '–' + e.getDate() + ' ' + AY[e.getMonth()] + ' ' + e.getFullYear() : w.getDate() + ' ' + AY[w.getMonth()] + ' – ' + trDate(e); };
+
+let week = monday(new Date());
+const inWeek = (it, w) => it.week === ymd(w);
+const weekItems = w => db.items.filter(it => inWeek(it, w));
+
+// ---------- sayı ----------
+const num = s => { s = String(s || '').trim().replace(/\s/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) ? n : 0; };
+const tl = n => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+const qtyTxt = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 3 });
+const r2 = n => Math.round(n * 100) / 100;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- ekran ----------
+function render() {
+  const items = weekItems(week);
+  const thisWeek = ymd(week) === ymd(monday(new Date()));
+  $('wk').innerHTML = esc(weekLabel(week)) + '<small>' + (thisWeek ? 'Bu hafta' : 'Geçmiş hafta') + '</small>';
+  $('next').style.visibility = thisWeek ? 'hidden' : 'visible';
+  const total = items.reduce((a, it) => a + r2(it.qty * it.price), 0);
+  $('tot').textContent = tl(total);
+  $('list').innerHTML = items.length ? items.map(it =>
+    '<button class="item" data-id="' + it.id + '"><span class="n"><b>' + esc(it.name) + '</b><small>' + qtyTxt(it.qty) + ' ' + esc(it.unit) + ' × ' + tl(it.price) + '</small></span><span class="t">' + tl(r2(it.qty * it.price)) + '</span></button>'
+  ).join('') : '<div class="empty">Bu hafta için henüz ürün yok.<br>Yukarıdaki kırmızı düğmeye basın.</div>';
+}
+
+$('prev').onclick = () => { week = addDays(week, -7); render(); };
+$('next').onclick = () => { week = addDays(week, 7); render(); };
+$('list').onclick = e => { const b = e.target.closest('.item'); if (b) openItem(b.dataset.id); };
+
+// ---------- açılır pencereler ----------
+const open = id => $(id).classList.add('on');
+const close = id => $(id).classList.remove('on');
+document.querySelectorAll('.sheet').forEach(s => {
+  s.addEventListener('click', e => { if (e.target === s || e.target.hasAttribute('data-close')) { close(s.id); if (s.id === 'setS') saveSettings(); } });
+});
+
+let editId = null, unit = 'kg';
+function setUnit(u) { unit = u; $('units').innerHTML = UNITS.map(x => '<button type="button" class="' + (x === u ? 'on' : '') + '" data-u="' + x + '">' + x + '</button>').join(''); }
+$('units').onclick = e => { const b = e.target.closest('button'); if (b) setUnit(b.dataset.u); };
+
+function names() {
+  const seen = new Map();
+  [...db.items].reverse().forEach(it => { const k = it.name.toLocaleLowerCase('tr'); if (!seen.has(k)) seen.set(k, it.name); });
+  COMMON.forEach(n => { const k = n.toLocaleLowerCase('tr'); if (!seen.has(k)) seen.set(k, n); });
+  return [...seen.values()];
+}
+function chips() {
+  const q = $('fName').value.trim().toLocaleLowerCase('tr');
+  const list = names().filter(n => !q || n.toLocaleLowerCase('tr').includes(q)).slice(0, 18);
+  $('chips').innerHTML = list.map(n => '<button type="button">' + esc(n) + '</button>').join('');
+}
+$('fName').addEventListener('input', chips);
+$('chips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = b.textContent; $('fName').value = n;
+  const l = db.last[n.toLocaleLowerCase('tr')];
+  if (l) { setUnit(l.unit); if (!$('fPrice').value) $('fPrice').value = String(l.price).replace('.', ','); }
+  chips(); calc(); $('fQty').focus();
+};
+const calc = () => { $('fSum').textContent = tl(r2(num($('fQty').value) * num($('fPrice').value))); };
+$('fQty').addEventListener('input', calc);
+$('fPrice').addEventListener('input', calc);
+
+function openItem(id) {
+  editId = id || null;
+  const it = id && db.items.find(x => x.id === id);
+  $('itemH').textContent = it ? 'Ürünü düzelt' : 'Ürün ekle';
+  $('fName').value = it ? it.name : '';
+  $('fQty').value = it ? String(it.qty).replace('.', ',') : '';
+  $('fPrice').value = it ? String(it.price).replace('.', ',') : '';
+  setUnit(it ? it.unit : 'kg');
+  $('delB').style.display = it ? 'block' : 'none';
+  chips(); calc(); open('itemS');
+}
+$('add').onclick = () => openItem();
+$('cancel').onclick = () => close('itemS');
+$('itemF').onsubmit = e => {
+  e.preventDefault();
+  const name = $('fName').value.trim(), qty = num($('fQty').value), price = num($('fPrice').value);
+  if (!name) { toast('Ürün adını yazın'); $('fName').focus(); return; }
+  if (!qty) { toast('Miktarı yazın'); $('fQty').focus(); return; }
+  if (!price) { toast('Birim fiyatı yazın'); $('fPrice').focus(); return; }
+  if (editId) Object.assign(db.items.find(x => x.id === editId), { name, qty, price, unit });
+  else db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), week: ymd(week), date: ymd(new Date()), name, qty, unit, price });
+  db.last[name.toLocaleLowerCase('tr')] = { unit, price };
+  save(); close('itemS'); render(); toast('Kaydedildi');
+};
+let delArm = 0;
+$('delB').onclick = () => {
+  if (Date.now() - delArm > 4000) { delArm = Date.now(); $('delB').textContent = 'Silmek için tekrar basın'; setTimeout(() => $('delB').textContent = 'Bu ürünü sil', 4000); return; }
+  db.items = db.items.filter(x => x.id !== editId); save(); close('itemS'); render(); toast('Silindi');
+  $('delB').textContent = 'Bu ürünü sil'; delArm = 0;
+};
+
+// geçmiş
+$('histB').onclick = () => {
+  const weeks = {};
+  db.items.forEach(it => { weeks[it.week] = (weeks[it.week] || 0) + r2(it.qty * it.price); });
+  const keys = Object.keys(weeks).sort().reverse();
+  $('hist').innerHTML = keys.length ? keys.map(k => '<button data-w="' + k + '"><span>' + esc(weekLabel(parse(k))) + '</span><b>' + tl(weeks[k]) + '</b></button>').join('') : '<p class="empty">Henüz kayıt yok.</p>';
+  open('histS');
+};
+$('hist').onclick = e => { const b = e.target.closest('button'); if (b) { week = parse(b.dataset.w); close('histS'); render(); } };
+
+// ayarlar
+$('setB').onclick = () => { $('sName').value = db.settings.name || ''; $('sPlace').value = db.settings.place || ''; open('setS'); };
+function saveSettings() { db.settings.name = $('sName').value.trim(); db.settings.place = $('sPlace').value.trim(); save(); }
+$('bak').onclick = () => share(new Blob([JSON.stringify(db)], { type: 'application/json' }), 'pazar-defteri-yedek-' + ymd(new Date()) + '.json', 'Pazar Defteri yedeği');
+$('rest').onclick = () => $('restF').click();
+$('restF').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.items)) throw 0; db = Object.assign({ items: [], settings: {}, last: {} }, d); save(); render(); close('setS'); toast('Yedek yüklendi'); }
+  catch (err) { toast('Bu dosya okunamadı'); }
+  e.target.value = '';
+};
+
+let tt;
+function toast(t) { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => m.style.display = 'none', 2200); }
+
+// ---------- paylaş / indir ----------
+async function share(blob, fname, title) {
+  const file = new File([blob], fname, { type: blob.type });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast('Dosya indirildi');
+}
+const fileBase = () => 'pazar-listesi-' + ymd(week);
+function rowsForWeek() {
+  const items = weekItems(week);
+  if (!items.length) { toast('Bu hafta listede ürün yok'); return null; }
+  return items;
+}
+
+// ---------- Excel (.xlsx) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
+    parts.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + data.length;
+  }
+  const csize = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xlsx(items) {
+  const x = s => esc(s);
+  const col = i => 'ABCDEF'[i];
+  let r = 0; const rows = [];
+  const str = (c, v, s) => '<c r="' + c + '" t="inlineStr"' + (s ? ' s="' + s + '"' : '') + '><is><t>' + x(v) + '</t></is></c>';
+  const n = (c, v, s, f) => '<c r="' + c + '"' + (s ? ' s="' + s + '"' : '') + '>' + (f ? '<f>' + f + '</f>' : '') + '<v>' + v + '</v></c>';
+  const add = cells => { r++; rows.push('<row r="' + r + '">' + cells(r) + '</row>'); };
+  const S = db.settings;
+  add(r => str('A' + r, 'Pazar Alışveriş Listesi', 1));
+  add(r => str('A' + r, 'Hafta: ' + weekLabel(week)));
+  if (S.place) add(r => str('A' + r, 'İş yeri: ' + S.place));
+  if (S.name) add(r => str('A' + r, 'Alan: ' + S.name));
+  add(() => '');
+  add(r => ['Sıra', 'Ürün', 'Miktar', 'Birim', 'Birim Fiyat (₺)', 'Tutar (₺)'].map((h, i) => str(col(i) + r, h, 2)).join(''));
+  const first = r + 1;
+  items.forEach((it, i) => add(r => n('A' + r, i + 1) + str('B' + r, it.name) + n('C' + r, it.qty, 5) + str('D' + r, it.unit) + n('E' + r, it.price, 3) + n('F' + r, r2(it.qty * it.price), 3, 'ROUND(C' + r + '*E' + r + ',2)')));
+  const last = r, total = items.reduce((a, it) => a + r2(it.qty * it.price), 0);
+  add(r => str('E' + r, 'TOPLAM', 2) + n('F' + r, r2(total), 4, 'SUM(F' + first + ':F' + last + ')'));
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="26" customWidth="1"/><col min="3" max="4" width="10" customWidth="1"/><col min="5" max="6" width="16" customWidth="1"/></cols><sheetData>' + rows.join('') + '</sheetData><pageSetup paperSize="9" orientation="portrait"/></worksheet>';
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="#,##0.###"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F3E9"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fontId="2" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  return zip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Pazar Listesi" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', sheet],
+    ['xl/styles.xml', styles]
+  ]);
+}
+$('xls').onclick = () => { const it = rowsForWeek(); if (it) share(xlsx(it), fileBase() + '.xlsx', 'Pazar listesi'); };
+
+// ---------- PDF ----------
+// Her sayfa canvas'a çizilir, JPEG olarak basit bir PDF'e konur (Türkçe harfler sorunsuz).
+function pdfPages(items) {
+  const W = 1240, H = 1754, M = 90, S = db.settings, pages = [];
+  const total = items.reduce((a, it) => a + r2(it.qty * it.price), 0);
+  const cols = [[M, 'Sıra', 'l'], [M + 90, 'Ürün', 'l'], [M + 640, 'Miktar', 'r'], [M + 790, 'Fiyat (₺)', 'r'], [W - M, 'Tutar (₺)', 'r']];
+  const f = (c, sz, b) => { c.font = (b ? '700 ' : '400 ') + sz + 'px system-ui,-apple-system,Roboto,"Segoe UI",Arial,sans-serif'; };
+  const money = n => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let i = 0, p = 0;
+  while (i < items.length || p === 0) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = '#111'; c.textBaseline = 'alphabetic';
+    let y = M + 40;
+    if (p === 0) {
+      f(c, 50, 1); c.fillText('Pazar Alışveriş Listesi', M, y); y += 56;
+      f(c, 28); c.fillStyle = '#444';
+      c.fillText('Hafta: ' + weekLabel(week), M, y); y += 40;
+      if (S.place) { c.fillText('İş yeri: ' + S.place, M, y); y += 40; }
+      if (S.name) { c.fillText('Alan: ' + S.name, M, y); y += 40; }
+      c.fillStyle = '#111'; y += 20;
+    }
+    c.fillStyle = '#e6f3e9'; c.fillRect(M - 10, y - 38, W - 2 * M + 20, 56); c.fillStyle = '#111';
+    f(c, 26, 1); cols.forEach(([x, t, a]) => { c.textAlign = a === 'r' ? 'right' : 'left'; c.fillText(t, x, y); }); y += 58;
+    f(c, 27);
+    while (i < items.length && y < H - M - 120) {
+      const it = items[i];
+      const vals = [String(i + 1), it.name, qtyTxt(it.qty) + ' ' + it.unit, money(it.price), money(r2(it.qty * it.price))];
+      cols.forEach(([x, , a], k) => {
+        c.textAlign = a === 'r' ? 'right' : 'left';
+        let t = vals[k];
+        if (k === 1) while (c.measureText(t).width > 520 && t.length > 1) t = t.slice(0, -2) + '…';
+        c.fillText(t, x, y);
+      });
+      c.strokeStyle = '#ddd'; c.lineWidth = 2; c.beginPath(); c.moveTo(M - 10, y + 18); c.lineTo(W - M + 10, y + 18); c.stroke();
+      y += 54; i++;
+    }
+    if (i >= items.length) {
+      y += 16; c.strokeStyle = '#111'; c.lineWidth = 3; c.beginPath(); c.moveTo(M + 560, y - 40); c.lineTo(W - M + 10, y - 40); c.stroke();
+      f(c, 34, 1); c.textAlign = 'right'; c.fillText('TOPLAM', M + 790, y + 6); c.fillText(money(total) + ' ₺', W - M, y + 6);
+    }
+    f(c, 20); c.fillStyle = '#888'; c.textAlign = 'left'; c.fillText(trDate(new Date()) + ' tarihinde hazırlandı', M, H - 50);
+    c.textAlign = 'right'; c.fillText('Sayfa ' + (p + 1), W - M, H - 50);
+    pages.push(cv); p++;
+    if (!items.length) break;
+  }
+  return pages;
+}
+async function pdf(items) {
+  const pages = pdfPages(items), enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+  const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(n + ' 0 obj\n'); body(); put('\nendobj\n'); };
+  const imgs = await Promise.all(pages.map(cv => new Promise(res => cv.toBlob(b => b.arrayBuffer().then(a => res(new Uint8Array(a))), 'image/jpeg', 0.88))));
+  const n = pages.length, PW = 595.28, PH = 841.89;
+  put('%PDF-1.4\n');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put('<< /Type /Pages /Count ' + n + ' /Kids [' + pages.map((_, k) => (3 + k * 3) + ' 0 R').join(' ') + '] >>'));
+  pages.forEach((cv, k) => {
+    const pg = 3 + k * 3, im = pg + 1, ct = pg + 2, cs = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+    obj(pg, () => put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>'));
+    obj(im, () => { put('<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + imgs[k].length + ' >>\nstream\n'); put(imgs[k]); put('\nendstream'); });
+    obj(ct, () => put('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
+  });
+  const total = 3 + n * 3, xref = len;
+  put('xref\n0 ' + total + '\n0000000000 65535 f \n' + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+$('pdf').onclick = async () => { const it = rowsForWeek(); if (it) share(await pdf(it), fileBase() + '.pdf', 'Pazar listesi'); };
+
+// test için
+window.__pazar = { xlsx, pdf, db: () => db, setWeek: w => { week = w; } };
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+}
+</script>
+</body>
+</html>
