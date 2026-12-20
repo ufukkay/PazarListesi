@@ -63,6 +63,9 @@ input:focus{border-color:var(--green)}
 .hist button{display:flex;justify-content:space-between;width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);margin-bottom:8px;text-align:left;font-size:18px;padding:10px 14px;min-height:60px}
 .msg{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:14px 20px;border-radius:14px;font-size:18px;z-index:20;display:none;max-width:90vw;text-align:center}
 .note{color:var(--muted);font-size:16px}
+.bk{background:#fff4d6;border:2px solid #f2b705;border-radius:16px;padding:12px 14px;margin:6px 0 12px}
+.bk p{margin:0 0 10px;font-size:18px}
+.bk .row{margin:0}
 </style>
 </head>
 <body>
@@ -76,6 +79,10 @@ input:focus{border-color:var(--green)}
 </header>
 
 <main>
+  <div class="bk" id="bk" hidden>
+    <p><b>Yedek alma zamanı.</b> Kayıtlarınız kaybolmasın diye haftada bir yedek alın. Yedeği WhatsApp'ta kendinize veya Drive'a gönderebilirsiniz.</p>
+    <div class="row"><button class="btn alt" id="bkLater">Sonra</button><button class="btn" id="bkNow">Yedek al</button></div>
+  </div>
   <div class="total"><span>Günün toplamı</span><b id="tot">0,00 ₺</b></div>
   <button class="big" id="add">+ Ürün ekle</button>
   <div id="list"></div>
@@ -159,6 +166,7 @@ const $ = id => document.getElementById(id);
 let db = { items: [], settings: { name: '', place: '' }, last: {} };
 try { const s = localStorage.getItem(KEY); if (s) db = Object.assign(db, JSON.parse(s)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Kaydedilemedi!'); } };
+if (!db.since) { db.since = Date.now(); save(); }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // ---------- tarih ----------
@@ -192,6 +200,8 @@ function render() {
   $('next').style.visibility = diff <= 0 ? 'hidden' : 'visible';
   const total = items.reduce((a, it) => a + r2(it.qty * it.price), 0);
   $('tot').textContent = tl(total);
+  const WK = 7 * 864e5, now = Date.now();
+  $('bk').hidden = !(db.items.length && now - (db.lastBackup || db.since) > WK && now - (db.snooze || 0) > 864e5);
   $('list').innerHTML = items.length ? items.map(it =>
     '<button class="item" data-id="' + it.id + '"><span class="n"><b>' + esc(it.name) + '</b><small>' + qtyTxt(it.qty) + ' ' + esc(it.unit) + ' × ' + tl(it.price) + '</small></span><span class="t">' + tl(r2(it.qty * it.price)) + '</span></button>'
   ).join('') : '<div class="empty">Bu gün için henüz ürün yok.<br>Yukarıdaki "Ürün ekle" düğmesine basın.</div>';
@@ -287,7 +297,13 @@ $('hist').onclick = e => { const b = e.target.closest('button'); if (b) { day = 
 // ayarlar
 $('setB').onclick = () => { $('sName').value = db.settings.name || ''; $('sPlace').value = db.settings.place || ''; open('setS'); };
 function saveSettings() { db.settings.name = $('sName').value.trim(); db.settings.place = $('sPlace').value.trim(); save(); }
-$('bak').onclick = () => share(new Blob([JSON.stringify(db)], { type: 'application/json' }), 'pazar-defteri-yedek-' + ymd(new Date()) + '.json', 'Pazar Defteri yedeği');
+async function backup() {
+  const ok = await share(new Blob([JSON.stringify(db)], { type: 'application/json' }), 'pazar-defteri-yedek-' + ymd(new Date()) + '.json', 'Pazar Defteri yedeği');
+  if (ok) { db.lastBackup = Date.now(); db.snooze = 0; save(); render(); }
+}
+$('bak').onclick = backup;
+$('bkNow').onclick = backup;
+$('bkLater').onclick = () => { db.snooze = Date.now(); save(); render(); };
 $('rest').onclick = () => $('restF').click();
 $('restF').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -303,12 +319,13 @@ function toast(t) { const m = $('msg'); m.textContent = t; m.style.display = 'bl
 async function share(blob, fname, title) {
   const file = new File([blob], fname, { type: blob.type });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return true; }
+  } catch (e) { if (e && e.name === 'AbortError') return false; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   toast('Dosya indirildi');
+  return true;
 }
 const fileBase = () => 'pazar-listesi-' + ymd(day);
 function rowsForWeek() {
